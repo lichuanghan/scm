@@ -5,6 +5,7 @@ import { t, messages, missingKeys, availableLanguages } from './common/i18n.js';
 import { displayMoment, utcNow } from './common/time.js';
 import { seed, getTemplate, getParam, setParam } from './config/config.js';
 import { classificationReport } from './common/dataclass.js';
+import { guardObject } from './common/dataGuard.js';
 import {
   authenticate, issueOtp, verifyOtp, verifyMfa, requirePermission,
   requireSupervisor, requireAdmin, hasPermission, demoMfaCode,
@@ -45,6 +46,12 @@ function locale(req) {
 
 function actor(req) {
   return req.user?.email || 'anonymous';
+}
+
+/** Read-model endpoints require a session but expose whitelisted fields only. */
+function requireUser(req, _res, next) {
+  if (!req.user) return next(new AppError(Codes.UNAUTHORIZED, 'Not authenticated', 401));
+  next();
 }
 
 /** Read-only / config-only roles cannot write business data even on public endpoints. */
@@ -96,6 +103,51 @@ router.post('/config/params', requireAdmin, wrap((req, res) => {
   res.json(ok({ key: req.body.key, value: req.body.value }));
 }));
 router.get('/config/classification', (_req, res) => res.json(ok(classificationReport())));
+
+// ---------- read models for the Vue SPA (whitelisted fields only) ----------
+router.get('/config/template', (_req, res) => res.json(ok(getTemplate('TH'))));
+router.get('/projects', requireUser, (_req, res) => {
+  const list = collection('projects').map((p) => ({
+    id: p.id, code: p.code, name: p.name, nameEn: p.nameEn, status: p.status,
+    countryCode: p.countryCode, currency: p.currency, timeZone: p.timeZone,
+    method: p.method, sourceMode: p.sourceMode, category: p.category,
+    budgetRef: p.budgetRef, amount: p.amount,
+    publicationMinDays: p.publicationMinDays,
+    deadline: p.deadlineUtc ? displayMoment(p.deadlineUtc, p.timeZone) : null,
+    opening: p.openingUtc ? displayMoment(p.openingUtc, p.timeZone) : null,
+    winnerSupplierId: p.winnerSupplierId || null,
+    packageCount: p.packages?.length || 0,
+  }));
+  res.json(ok(list));
+});
+router.get('/experts', requireUser, (req, res) => {
+  const list = collection('experts').map((e) =>
+    guardObject(e, 'expert', { actor: req.user?.email || 'anonymous', purpose: 'review' }));
+  res.json(ok(list));
+});
+router.get('/bids', requireUser, (req, res) => {
+  const list = collection('bids')
+    .filter((b) => !req.query.projectId || b.projectId === req.query.projectId)
+    .map((b) => ({
+      id: b.id, projectId: b.projectId, packageId: b.packageId, supplierId: b.supplierId,
+      status: b.status, submittedAt: b.submittedAt, sha256: b.sha256, size: b.size,
+      cipherPreview: String(b.cipherBase64 || '').slice(0, 24),
+      cipherObjectKey: '[FORBIDDEN - withheld by model class]',
+    }));
+  res.json(ok(list));
+});
+router.get('/reviews/:id/state', requireUser, (req, res) => {
+  const pid = req.params.id;
+  const pick = (name) => collection(name).filter((x) => x.projectId === pid);
+  res.json(ok({
+    extractionRecords: pick('extractionRecords'),
+    committees: pick('committees'),
+    checkIns: pick('checkIns'),
+    scoreSheets: guardedScoreSheets(pid, req.user?.email || 'anonymous'),
+    aggregations: pick('aggregations'),
+    reviewReports: pick('reviewReports'),
+  }));
+});
 
 // ---------- suppliers ----------
 router.post('/suppliers', denyReadOnlyRoles, wrap((req, res) =>
