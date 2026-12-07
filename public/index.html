@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="app.title"></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1 data-i18n="app.title"></h1>
+      <p data-i18n="app.subtitle"></p>
+    </div>
+    <div class="top-actions">
+      <label for="lang" data-i18n="lang.label"></label>
+      <select id="lang">
+        <option value="zh-CN" data-i18n="lang.zh"></option>
+        <option value="en" data-i18n="lang.en"></option>
+      </select>
+      <select id="account"></select>
+      <button id="loginBtn" data-i18n="demo.login"></button>
+      <span id="who"></span>
+    </div>
+  </header>
+
+  <div class="notice" data-i18n="app.demoNotice"></div>
+  <nav id="nav" class="nav"></nav>
+
+  <main>
+    <section id="view-console" class="view">
+      <h2 data-i18n="demo.title"></h2>
+      <p data-i18n="demo.desc"></p>
+      <div class="steps" id="steps"></div>
+      <div class="console-actions">
+        <button id="runAll" class="primary" data-i18n="demo.runAll"></button>
+        <button id="reset" data-i18n="common.reset"></button>
+      </div>
+      <h3 data-i18n="demo.log"></h3>
+      <div id="log" class="log"></div>
+      <h3 data-i18n="common.details"></h3>
+      <pre id="detail" class="detail"></pre>
+    </section>
+
+    <section id="view-portal" class="view hidden">
+      <h2 data-i18n="nav.portal"></h2><pre id="portalData" class="detail"></pre>
+    </section>
+    <section id="view-supplier" class="view hidden">
+      <h2 data-i18n="nav.supplier"></h2><pre id="supplierData" class="detail"></pre>
+    </section>
+    <section id="view-sourcing" class="view hidden">
+      <h2 data-i18n="nav.sourcing"></h2><pre id="sourcingData" class="detail"></pre>
+    </section>
+    <section id="view-review" class="view hidden">
+      <h2 data-i18n="nav.review"></h2><pre id="reviewData" class="detail"></pre>
+    </section>
+    <section id="view-supervision" class="view hidden">
+      <h2 data-i18n="nav.supervision"></h2><pre id="supervisionData" class="detail"></pre>
+    </section>
+    <section id="view-admin" class="view hidden">
+      <h2 data-i18n="nav.admin"></h2><pre id="adminData" class="detail"></pre>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
