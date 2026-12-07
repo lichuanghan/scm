@@ -1,0 +1,27 @@
+{
+  "name": "shanjiang-overseas-sourcing-mvp",
+  "version": "0.1.0-mvp",
+  "private": true,
+  "description": "善建云采海外版招采系统 一期MVP - 单节点可运行演示 (modular monolith)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js && node tools/ui-check.mjs",
+    "test:ui": "node tools/ui-check.mjs",
+    "test:ac": "node tools/ac-check.js",
+    "seed:reset": "node tools/reset-db.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.4.26"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}
