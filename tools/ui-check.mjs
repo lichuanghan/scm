@@ -47,6 +47,32 @@ probe.window.eval(fs.readFileSync(path.join(root, 'vendor/vue-i18n.global.prod.j
 check(typeof probe.window.Vue?.createApp === 'function'
   && typeof probe.window.VueI18n?.createI18n === 'function', 'vendored Vue and vue-i18n global builds load');
 
+// Browser ES modules cannot resolve bare specifiers such as `from 'Vue'` without an
+// import map. Node/jsdom can (case-insensitive package lookup), which masked a
+// real-browser boot failure and left the page stuck on "Loading...". Scan the
+// entire frontend graph so this class of bug always fails the build.
+function frontendModules(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...frontendModules(full));
+    else if (entry.name.endsWith('.js')) out.push(full);
+  }
+  return out;
+}
+const specifierRe = /(?:^|\s)(?:from|import)\s*['"]([^'"]+)['"]/g;
+const moduleFiles = frontendModules(path.join(root, 'public/js'));
+for (const file of moduleFiles) {
+  const source = fs.readFileSync(file, 'utf8');
+  for (const match of source.matchAll(specifierRe)) {
+    const spec = match[1];
+    if (!spec.startsWith('./') && !spec.startsWith('../') && !spec.startsWith('/')) {
+      throw new Error(`UI check failed: browser-unresolvable bare specifier '${spec}' in ${path.relative(root, file)}`);
+    }
+  }
+}
+check(moduleFiles.length >= 10, `frontend module graph has no bare specifiers (${moduleFiles.length} modules scanned)`);
+
 // jsdom path: use one shared npm Vue copy so lifecycle hooks and renderer agree.
 const vuePkg = await import('vue');
 const vueI18nPkg = await import('vue-i18n');

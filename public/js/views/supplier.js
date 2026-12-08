@@ -1,6 +1,9 @@
 /* Supplier system: registration, qualification, admission screening and resource library. */
-import { ref, reactive, computed, onMounted } from 'Vue';
 import { api, session, t, tr, notify, quickLogin, failText } from '../core.js';
+
+// Vue is loaded as a classic global build by index.html; bare specifiers such as
+// `from 'Vue'` cannot be resolved by browsers without an import map.
+const { ref, reactive, computed, onMounted } = Vue;
 
 const ENTITIES = ['company', 'partnership', 'consortium', 'individual'];
 const CATEGORIES = ['civil-works', 'equipment'];
