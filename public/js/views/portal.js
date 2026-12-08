@@ -1,6 +1,9 @@
 /* Portal: announcement browsing, bilingual notice detail and publish form. */
-import { ref, reactive, onMounted } from 'Vue';
 import { api, session, t, notify, go, quickLogin, failText } from '../core.js';
+
+// Vue is loaded as a classic global build by index.html; bare specifiers such as
+// `from 'Vue'` cannot be resolved by browsers without an import map.
+const { ref, reactive, onMounted } = Vue;
 
 const TYPES = ['procurement', 'prequalification', 'clarification', 'result', 'singleSource'];
 const TYPE_KEYS = {

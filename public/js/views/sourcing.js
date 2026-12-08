@@ -1,6 +1,9 @@
 /* Sourcing workbench: guided stages from purchase request to bilingual award notice. */
-import { ref, reactive, computed, watch, onMounted } from 'Vue';
 import { api, session, t, tr, notify, go, quickLogin, failText, FLOW } from '../core.js';
+
+// Vue is loaded as a classic global build by index.html; bare specifiers such as
+// `from 'Vue'` cannot be resolved by browsers without an import map.
+const { ref, reactive, computed, watch, onMounted } = Vue;
 
 const STAGES = [
   { key: 'input', label: 'sourcing.stage.input', status: 'APPROVED' },

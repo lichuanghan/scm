@@ -1,6 +1,9 @@
 /* Platform admin: configuration only, no business data operations. */
-import { ref, reactive, onMounted } from 'Vue';
 import { api, t, notify, quickLogin, failText } from '../core.js';
+
+// Vue is loaded as a classic global build by index.html; bare specifiers such as
+// `from 'Vue'` cannot be resolved by browsers without an import map.
+const { ref, reactive, onMounted } = Vue;
 
 const TABS = [
   { key: 'template', label: 'admin.tab.template' },

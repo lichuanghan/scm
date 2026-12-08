@@ -8,8 +8,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test --test-concurrency=1 test/*.test.js && node tools/ui-check.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.js && node tools/ui-check.mjs && npm run test:browser",
     "test:ui": "node tools/ui-check.mjs",
+    "test:browser": "node --experimental-vm-modules tools/browser-path-check.mjs",
     "test:ac": "node tools/ac-check.js",
     "seed:reset": "node tools/reset-db.js"
   },
